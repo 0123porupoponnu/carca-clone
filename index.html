@@ -148,6 +148,24 @@ button,select,input{min-height:44px}
 .board>.cell:not(:has(>img.tile)){box-shadow:inset 0 0 0 1px #d5e0d2}
 .board>.cell.valid:not(:has(>img.tile)){box-shadow:inset 0 0 0 2px #39874c;background:#bae8a8}
 .board>.cell>.tile{inset:0;width:100%;height:100%;object-fit:fill}
+
+/* Quiet legal-move markers: preserve touch targets without competing with tiles. */
+.board>.cell.valid:not(:has(>img.tile)){
+  background:#e7f1e3;
+  box-shadow:inset 0 0 0 1px #a9c5a4;
+  cursor:pointer;
+}
+.board>.cell.valid:after{
+  content:'+';
+  color:#52865b;
+  font-size:clamp(11px,calc(var(--tile-size)*.28),17px);
+  font-weight:500;
+  opacity:.58;
+  line-height:1;
+}
+.board>.cell.valid:focus-visible{outline:2px solid #367b4a;outline-offset:-2px}
+.board>.cell.preview{background:#edf5e9}
+.board>.cell.preview:after{display:none!important}
 </style></head><body>
 <header><div><h1>CARCA CLONE</h1><small>カルカソンヌ基本セット｜第2段階 v2.0.7</small></div><button id="openExtras" type="button" class="top-extras">☰ 記録・学習</button></header>
 <dialog id="gameSetup" aria-labelledby="setupTitle"><h2 id="setupTitle">新しい対局</h2><div class="row"><label class="small" for="mode">相手</label><select id="mode"><option value="human">2人で遊ぶ</option><option value="cpu">通常CPUと対戦</option><option value="learned">学習CPUと対戦</option></select></div><div id="cpuLevelPicker" class="hide"><label class="small" for="cpuLevel">CPUの強さ</label><select id="cpuLevel"><option value="strong">強い（残りタイル・得点効率を評価）</option><option value="standard">標準</option></select></div><div id="clonePicker" class="hide"><label class="small" for="cloneProfile">学習した人</label><select id="cloneProfile"></select><p class="small" id="cloneHint"></p></div><p id="setupError" class="small" role="alert"></p><div class="row"><button id="cancelSetup" class="alt">戻る</button><button id="startSetup">対局を始める</button></div></dialog><main class="wrap">
