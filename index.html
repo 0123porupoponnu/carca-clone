@@ -183,8 +183,8 @@ button,select,input{min-height:44px}
 }
 .board>.cell.last-placed.last-orange::before{box-shadow:inset 0 0 0 clamp(2px,calc(var(--tile-size)*.055),4px) #ec792c}
 </style></head><body>
-<header><div><h1>CARCA CLONE</h1><small>カルカソンヌ基本セット｜第2段階 v2.0.9</small></div><button id="openExtras" type="button" class="top-extras">☰ 記録・学習</button></header>
-<dialog id="gameSetup" aria-labelledby="setupTitle"><h2 id="setupTitle">新しい対局</h2><div class="row"><label class="small" for="mode">相手</label><select id="mode"><option value="human">2人で遊ぶ</option><option value="cpu">通常CPUと対戦</option><option value="learned">思考型・学習CPU（バランス型）と対戦</option></select></div><div id="cpuLevelPicker" class="hide"><label class="small" for="cpuLevel">CPUの強さ</label><select id="cpuLevel"><option value="strong">強い（残りタイル・得点効率を評価）</option><option value="think">思考CPU（先読み強化・試験版）</option><option value="standard">標準</option></select></div><div id="clonePicker" class="hide"><label class="small" for="cloneProfile">学習した人（思考型・バランス）</label><select id="cloneProfile"></select><p class="small" id="cloneHint"></p></div><p id="setupError" class="small" role="alert"></p><div class="row"><button id="cancelSetup" class="alt">戻る</button><button id="startSetup">対局を始める</button></div></dialog><main class="wrap">
+<header><div><h1>CARCA CLONE</h1><small>カルカソンヌ基本セット｜第2段階 v2.0.8</small></div><button id="openExtras" type="button" class="top-extras">☰ 記録・学習</button></header>
+<dialog id="gameSetup" aria-labelledby="setupTitle"><h2 id="setupTitle">新しい対局</h2><div class="row"><label class="small" for="mode">相手</label><select id="mode"><option value="human">2人で遊ぶ</option><option value="cpu">通常CPUと対戦</option><option value="learned">学習CPUと対戦</option></select></div><div id="cpuLevelPicker" class="hide"><label class="small" for="cpuLevel">CPUの強さ</label><select id="cpuLevel"><option value="strong">強い（残りタイル・得点効率を評価）</option><option value="think">思考CPU（相手の次の手も読む・試験版）</option><option value="standard">標準</option></select></div><div id="clonePicker" class="hide"><label class="small" for="cloneProfile">学習した人</label><select id="cloneProfile"></select><p class="small" id="cloneHint"></p></div><p id="setupError" class="small" role="alert"></p><div class="row"><button id="cancelSetup" class="alt">戻る</button><button id="startSetup">対局を始める</button></div></dialog><main class="wrap">
 <section class="card game-board"><div class="row board-heading" style="justify-content:space-between"><h2>盤面</h2><span id="count" class="pill">準備中</span></div><div id="boardSurface"><div id="cpuDrawReveal" class="hide" aria-live="polite" role="status"><img id="cpuDrawImage" alt="CPUが引いたタイル"><div><b>オレンジが引いたタイル</b><span>思考後に配置します…</span></div></div><div class="boardwrap" id="scroll"><div id="board" class="board"></div></div><div id="meeplePreview" class="hide" role="group" aria-label="ミープルの置き場所"></div></div><div class="board-footer"><div id="meeplePanel" class="hide"><button id="skipMeeple" class="alt">置かずに進む</button><p id="selectedText" aria-live="polite"></p></div><div id="boardDock"><button id="boardTile" class="alt" aria-label="現在のタイルを右に90度回転"><img id="dockTile" alt="現在のタイル"><span id="dockHint">タップで回転</span></button><div id="placementActions" class="hide"><button id="boardRotateLeft" class="alt" aria-label="仮置きタイルを左に90度回転">↶</button><button id="boardRotateRight" class="alt" aria-label="仮置きタイルを右に90度回転">↷</button><button id="confirmTile">ここに置く</button><button id="cancelTile" class="alt" aria-label="仮置きを取り消す">×</button></div></div><div class="row board-tools"><button class="alt" id="undo">↶ ひとつ戻す</button></div></div><p class="small board-help">緑の＋で仮置きし、タイルをタップして回転できます。</p></section>
 <aside class="sidebar">
 <section class="card scorecard"><div class="players"><div id="p0" class="player turn">🔵 青<strong id="s0" style="display:block">0 点</strong><span class="small" id="m0">ミープル7個</span></div><div id="p1" class="player">🟠 オレンジ<strong id="s1" style="display:block">0 点</strong><span class="small" id="m1">ミープル7個</span></div></div><p class="note" id="status">読み込み中…</p></section>
@@ -299,7 +299,7 @@ function positionMeeplePreview(reveal=false){const preview=$('meeplePreview');if
 function renderMeeple(){const preview=$('meeplePreview');preview.replaceChildren();const onBoard=board.get(placed);const targets=isCpuTurn()?[]:targetState(placed).filter(target=>target.enabled);$('selectedText').textContent=isCpuTurn()?'CPUが選択中…':targets.length?'タイル上の印をタップで配置':'このタイルには置けません';preview.classList.toggle('hide',!targets.length);if(!targets.length)return;preview.appendChild(tilePic(onBoard.id,onBoard.rot));const symbols={city:'城',road:'道',monastery:'院',field:'草'};const slots=[12.5,37.5,62.5,87.5].flatMap(y=>[12.5,37.5,62.5,87.5].map(x=>({x,y})));for(const target of targets){const {px,py}=target;slots.sort((a,b)=>Math.hypot(a.x-px,a.y-py)-Math.hypot(b.x-px,b.y-py));const {x,y}=slots.shift();const line=document.createElement('span');line.className='meeple-leader';line.style.left=x+'%';line.style.top=y+'%';line.style.width=Math.hypot(px-x,py-y)+'%';line.style.transform='rotate('+Math.atan2(py-y,px-x)+'rad)';preview.appendChild(line);const button=document.createElement('button');button.type='button';button.className='meeple-target '+target.type;button.style.left=x+'%';button.style.top=y+'%';button.dataset.target=target.key;button.setAttribute('aria-label',target.label+'にミープルを置く');const badge=document.createElement('span');badge.textContent=symbols[target.type];button.appendChild(badge);button.onclick=()=>confirmTarget(target);preview.appendChild(button)}}
 function finalScoreSummary(result){const rows=['未完成都市','未完成道路','未完成修道院','草原'].map(feature=>({feature,blue:0,orange:0}));for(const item of result.detail){const row=rows.find(r=>item.feature===r.feature||(r.feature==='草原'&&item.feature.startsWith('草原')));if(row){row.blue+=item.blue;row.orange+=item.orange}}return [{feature:'対局中の得点',blue:result.totals[0]-result.extra[0],orange:result.totals[1]-result.extra[1]},...rows,{feature:'合計',blue:result.totals[0],orange:result.totals[1]}]}
 function showEnd(){const res=finalScoring(),rows=finalScoreSummary(res),winner=res.totals[0]===res.totals[1]?'引き分け':res.totals[0]>res.totals[1]?'青の勝ち！':'オレンジの勝ち！';$('result').innerHTML=`<p class="result-winner">${winner}</p><table class="score-summary" aria-label="最終得点の内訳"><thead><tr><th scope="col">得点の内訳</th><th scope="col" class="blue-score">青</th><th scope="col" class="orange-score">オレンジ</th></tr></thead><tbody>${rows.map((d,i)=>`<tr class="${i===rows.length-1?'score-total':''}"><th scope="row">${d.feature}</th><td class="blue-score">${d.blue}</td><td class="orange-score">${d.orange}</td></tr>`).join('')}</tbody></table><p class="result-note">対局中の得点に、未完成地形と草原の得点を加算しています。</p>`}
-function render(){renderClonePicker();renderBoardDock();document.body.classList.toggle('game-over',phase==='over');document.documentElement.classList.toggle('game-over',phase==='over');for(const id of ['rotateL','rotateR','skipMeeple'])$(id).disabled=isCpuTurn();$('p0').classList.toggle('turn',phase!=='over'&&active===0);$('p1').classList.toggle('turn',phase!=='over'&&active===1);const displayed=phase==='over'?finalScoring().totals:score;$('s0').textContent=displayed[0]+' 点';$('s1').textContent=displayed[1]+' 点';rack(0);rack(1);$('count').textContent=`配置${board.size} / 残${pile.length+(phase==='tile'&&selected?1:0)}${discard.length?' / 除外'+discard.length:''}`;$('drawPanel').classList.toggle('hide',phase!=='tile');$('meeplePanel').classList.toggle('hide',phase!=='meeple'||isCpuTurn());$('meeplePreview').classList.add('hide');$('finishPanel').style.display=phase==='over'?'block':'none';$('undo').disabled=!hist.length||(mode!=='human'&&!hist.some(h=>JSON.parse(h).active===0));if(phase==='tile'&&selected){$('turnTile').src=selected.image;$('turnTile').style.transform=`rotate(${rot*90}deg)`;$('tileName').textContent=selected.name;$('shield').textContent='紋章：'+(selected.shieldCountPerPhysicalTile||0);$('drawInfo').textContent=`第${round+1}手　${active?'オレンジ':'青'}の手番`;$('skipTile').disabled=optionsFor(selected).length>0;status(pendingTile?(canPlace(pendingTile.x,pendingTile.y,selected,rot)?'タイルをタップして回転 →「ここに置く」で確定':'この向きでは置けません。タップして回転してね'):`${active?'オレンジ':'青'}の手番：緑の＋で仮置き → タップで回転`)}if(phase==='meeple'){status(`${active?'オレンジ':'青'}：ミープルを置くか、置かずに次へ`);renderMeeple()}if(phase==='over'){showEnd();status('対戦終了 — 最終得点を集計しました')}if(isCpuTurn())status(mode==='learned'?(currentLearningModel()?cpuProfile+'の思考型・学習CPUが考えています…':'記録を使えないため、通常CPUで続行しています…'):(cpuLevel==='think'?'思考CPUが相手の応手を比較しています…':'CPU（オレンジ）が考えています…'));drawBoard();if(boardView==='all')fitBoard();positionMeeplePreview(true);$('log').textContent=log.slice(0,10).join(' ／ ')||'得点履歴はここに表示します。'}
+function render(){renderClonePicker();renderBoardDock();document.body.classList.toggle('game-over',phase==='over');document.documentElement.classList.toggle('game-over',phase==='over');for(const id of ['rotateL','rotateR','skipMeeple'])$(id).disabled=isCpuTurn();$('p0').classList.toggle('turn',phase!=='over'&&active===0);$('p1').classList.toggle('turn',phase!=='over'&&active===1);const displayed=phase==='over'?finalScoring().totals:score;$('s0').textContent=displayed[0]+' 点';$('s1').textContent=displayed[1]+' 点';rack(0);rack(1);$('count').textContent=`配置${board.size} / 残${pile.length+(phase==='tile'&&selected?1:0)}${discard.length?' / 除外'+discard.length:''}`;$('drawPanel').classList.toggle('hide',phase!=='tile');$('meeplePanel').classList.toggle('hide',phase!=='meeple'||isCpuTurn());$('meeplePreview').classList.add('hide');$('finishPanel').style.display=phase==='over'?'block':'none';$('undo').disabled=!hist.length||(mode!=='human'&&!hist.some(h=>JSON.parse(h).active===0));if(phase==='tile'&&selected){$('turnTile').src=selected.image;$('turnTile').style.transform=`rotate(${rot*90}deg)`;$('tileName').textContent=selected.name;$('shield').textContent='紋章：'+(selected.shieldCountPerPhysicalTile||0);$('drawInfo').textContent=`第${round+1}手　${active?'オレンジ':'青'}の手番`;$('skipTile').disabled=optionsFor(selected).length>0;status(pendingTile?(canPlace(pendingTile.x,pendingTile.y,selected,rot)?'タイルをタップして回転 →「ここに置く」で確定':'この向きでは置けません。タップして回転してね'):`${active?'オレンジ':'青'}の手番：緑の＋で仮置き → タップで回転`)}if(phase==='meeple'){status(`${active?'オレンジ':'青'}：ミープルを置くか、置かずに次へ`);renderMeeple()}if(phase==='over'){showEnd();status('対戦終了 — 最終得点を集計しました')}if(isCpuTurn())status(mode==='learned'?(currentLearningModel()?cpuProfile+'の学習CPUが考えています…':'記録を使えないため、通常CPUで続行しています…'):(cpuLevel==='think'?'思考CPUが相手の応手を比較しています…':'CPU（オレンジ）が考えています…'));drawBoard();if(boardView==='all')fitBoard();positionMeeplePreview(true);$('log').textContent=log.slice(0,10).join(' ／ ')||'得点履歴はここに表示します。'}
 function centerBoard(){const s=$('scroll');s.scrollLeft=(s.scrollWidth-s.clientWidth)/2;s.scrollTop=(s.scrollHeight-s.clientHeight)/2}
 function loadTraining(){try{const q=JSON.parse(localStorage.getItem(KEY));if(q&&q.profiles&&Array.isArray(q.replays))training=q}catch(e){}}
 function persistTraining(){training.schemaVersion=2;localStorage.setItem(KEY,JSON.stringify(training));renderTraining()}
@@ -310,113 +310,93 @@ function trainSelectedProfile(){const name=$('profileName').value.trim(),profile
 function exportTraining(){const b=new Blob([JSON.stringify(training,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='carca-clone-learning.json';a.click();URL.revokeObjectURL(url)}
 async function init(){try{if(typeof CPU_MODULE_VERSION==='undefined'||typeof STRONG_MODULE_VERSION==='undefined'||typeof LEARNING_MODULE_VERSION==='undefined'||CPU_MODULE_VERSION!=='2.0.7'||STRONG_MODULE_VERSION!=='2.0.7'||LEARNING_MODULE_VERSION!=='2.0.7')throw Error('cpu.js・strong.js・learning.js もv2.0.7に更新して再読込してください。');const q=location.protocol==='file:'?JSON.parse($('tileMaster').textContent):await (async()=>{const r=await fetch('tile-master.json',{cache:'no-store'});if(!r.ok)throw Error('tile-master.jsonを読めません');return r.json()})();tiles=q.tiles;db=new Map(tiles.map(t=>[t.id,t]));if(tiles.length!==24||tiles.reduce((s,t)=>s+t.deckCount,0)!==71)throw Error('枚数データが一致しません');loadTraining();$('rotateL').onclick=()=>{if(isCpuTurn())return;rot=(rot+3)%4;render()};$('rotateR').onclick=()=>{if(isCpuTurn())return;rot=(rot+1)%4;render()};$('skipMeeple').onclick=()=>{if(isCpuTurn()||phase!=='meeple')return;save();finish(null)};$('undo').onclick=restore;$('reset').onclick=openGameSetup;$('newAfter').onclick=openGameSetup;$('cancelSetup').onclick=closeGameSetup;$('startSetup').onclick=startConfiguredGame;$('gameSetup').addEventListener('cancel',()=>scheduleCpu());$('boardTile').onclick=()=>rotatePending(1);$('boardRotateLeft').onclick=()=>rotatePending(-1);$('boardRotateRight').onclick=()=>rotatePending(1);$('confirmTile').onclick=confirmPending;$('cancelTile').onclick=()=>{pendingTile=null;render()};installPinchZoom();$('scroll').addEventListener('scroll',()=>positionMeeplePreview(),{passive:true});new ResizeObserver(()=>positionMeeplePreview()).observe($('boardSurface'));$('mode').onchange=()=>{renderClonePicker();$('setupError').textContent=''};$('skipTile').onclick=()=>{if(!isCpuTurn()&&selected&&optionsFor(selected).length===0){save();discard.push(selected.id);drawNext();render()}};$('scoreBtn').onclick=()=>{let f=finalScoring();$('scorePreview').innerHTML=`<p class="note">現在の得点＋終了時の仮計算：青 ${f.totals[0]} 点／橙 ${f.totals[1]} 点<br>草原は完成都市1つにつき3点です。</p>`};$('learningBtn').onclick=()=>{$('learning').classList.toggle('open');renderTraining()};$('profileName').oninput=renderTraining;$('saveProfile').onclick=recordMoves;$('trainModel').onclick=trainSelectedProfile;$('cpuLevel').onchange=()=>{};$('cloneProfile').onchange=()=>{};$('saveReplay').onclick=()=>{const url=$('replayUrl').value.trim(),name=$('profileName').value.trim();if(!name||!/^https:\/\//.test(url)){alert('名前とhttps://から始まるURLを入力してね');return}training.replays.push({name,url,createdAt:new Date().toISOString(),imported:false});persistTraining();$('replayUrl').value='';alert('URLをメモとして保存したよ。棋譜の自動読込はまだ未実装です。')};$('exportData').onclick=exportTraining;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.profiles||typeof x.profiles!=='object'||Array.isArray(x.profiles)||!Array.isArray(x.replays)||Object.values(x.profiles).some(p=>!p||!Array.isArray(p.moves))||x.replays.some(r=>!r||typeof r.name!=='string'||typeof r.url!=='string'))throw Error('学習データの形式が違います');training=x;persistTraining();alert('読み込めたよ')}catch(err){alert('読み込み失敗：'+err.message)}e.target.value=''};const resumed=restoreGame();if(!resumed)newGame();else render();if(!resumed)openGameSetup();renderTraining();setTimeout(()=>boardView==='all'?fitBoard():centerBoard(),100);window.addEventListener('resize',()=>{if(boardView==='all')fitBoard()});scheduleCpu();}catch(e){status('起動できません：'+e.message);console.error(e)}}
 
-/* v2.0.9: 2-ply thinking CPU with public-tile sampling and bounded opponent replies.
-   The original strong evaluation and the saved learning model remain untouched.
-   No proprietary code or model is used. */
+/* v2.0.8: limited-depth thinking CPU. This is independent of Sharakusonne's code/model.
+   It considers plausible opponent replies without reading the hidden draw pile.
+   Baseline scoring, meeple legality, and game rules remain in the v2.0.7 modules. */
 const baseCpuTurnV207=cpuTurn;
-const THINKING_CONFIG={rootCandidates:5,replyTileKinds:4,replyChoices:7,replyWeight:.38,learningWeight:1};
-function thinkingTileSamples(context){
- // Representative unknown draws. Group same-edge variants, weight by public counts.
- const groups=new Map();
- for(const [id,count] of context.counts){
-  if(count<=0)continue;
-  const tile=db.get(id);if(!tile)continue;
-  const signature=[0,1,2,3].map(r=>DIR.map((_,d)=>edge(tile,r,d)).join('')).sort().join('|');
-  const key=signature+'|'+tile.monastery+'|'+(tile.cities?.length||0)+'|'+(tile.roads?.length||0);
-  const prev=groups.get(key);
-  if(prev)prev.weight+=count;
-  else groups.set(key,{tile,weight:count,key});
- }
- return [...groups.values()].sort((a,b)=>b.weight-a.weight).slice(0,THINKING_CONFIG.replyTileKinds);
-}
-function thinkingPreference(model,tile,move){
- return model&&validRanker(model.placement,PLACEMENT_DIM)
-  ?THINKING_CONFIG.learningWeight*learningPreference(model.placement,placementVector(tile,move,1),PLACEMENT_DIM):0;
-}
-function thinkingMeeplePreference(model,pos){
- return model?learnedMeeplePreference(model,pos,active):null;
-}
-function thinkingCandidates(tile,context,model){
- const all=optionsFor(tile),result=[];
+function thinkingCpuPlacement(){
+ const startingTile=selected, startingActive=active;
+ if(!startingTile || active!==1) return chooseStrongPlacement();
+ const all=optionsFor(startingTile), context=remainingContext();
+ if(!all.length)return null;
+ const rankings=[];
+ // Phase A: evaluate all legal actions, including an optional legal meeple.
  for(const o of all){
-  const pos=k(o.x,o.y),preference=thinkingPreference(model,tile,o);
-  board.set(pos,{id:tile.id,rot:o.r,meeple:null});
+  const pos=k(o.x,o.y);board.set(pos,{id:startingTile.id,rot:o.r,meeple:null});
   try{
    const analysis=analyzeStrongPosition(context);
-   const chosen=bestStrongTarget(pos,analysis,thinkingMeeplePreference(model,pos));
-   result.push({o,value:chosen.value+preference,meeple:chosen.target?{player:active,type:chosen.target.type,n:chosen.target.n}:null});
+   const choice=bestStrongTarget(pos,analysis);
+   rankings.push({o, immediate:choice.value, meeple:choice.target ? {player:1,type:choice.target.type,n:choice.target.n}:null});
   }finally{board.delete(pos)}
  }
- return result.sort((a,b)=>b.value-a.value);
-}
-function thinkingOpponentScore(tile,context){
- const legal=optionsFor(tile);
- if(!legal.length)return null;
- // Evaluate spatially distributed replies; don't assume the opponent plays poorly.
- const step=Math.max(1,Math.ceil(legal.length/THINKING_CONFIG.replyChoices));
- let worst=-Infinity;
- for(let i=0;i<legal.length;i+=step){
-  const o=legal[i],pos=k(o.x,o.y);
-  board.set(pos,{id:tile.id,rot:o.r,meeple:null});
-  try{
-   const analysis=analyzeStrongPosition(context);
-   const chosen=bestStrongTarget(pos,analysis);
-   if(chosen.value>worst)worst=chosen.value;
-  }finally{board.delete(pos)}
+ rankings.sort((a,b)=>b.immediate-a.immediate);
+ const shortlist=rankings.slice(0,Math.min(4,rankings.length));
+ // Sample different plausible opponent tile shapes, weighted by *public* remaining counts.
+ const remain=[...context.counts.entries()].filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+ const samples=[];
+ for(const [id] of remain){
+  const t=db.get(id);
+  if(!t)continue;
+  const signature=DIR.map((_,i)=>edge(t,0,i)).join('/');
+  if(samples.some(v=>v.signature===signature))continue;
+  samples.push({tile:t,signature});
+  if(samples.length===2)break;
  }
- return Number.isFinite(worst)?-worst:null;
-}
-function thinkingCpuPlacement(model=null){
- if(!selected||active!==1)return chooseStrongPlacement();
- const originalTile=selected,originalActive=active;
- const context=remainingContext(),rankings=thinkingCandidates(originalTile,context,model);
- if(!rankings.length)return null;
- const candidates=rankings.slice(0,THINKING_CONFIG.rootCandidates);
- const samples=thinkingTileSamples(context);
- if(!samples.length)return candidates[0].o;
- let winner=candidates[0],winnerScore=-Infinity;
+ if(!samples.length)return rankings[0].o;
+ let best=shortlist[0],bestValue=-Infinity;
+ const originalSelected=selected;
  try{
-  for(const candidate of candidates){
-   const pos=k(candidate.o.x,candidate.o.y),v=candidate.meeple;
-   board.set(pos,{id:originalTile.id,rot:candidate.o.r,meeple:v});
-   if(v)stock[1]--;
-   let weighted=0,total=0;
+  for(const entry of shortlist){
+   const {o}=entry,pos=k(o.x,o.y);
+   board.set(pos,{id:startingTile.id,rot:o.r,meeple:entry.meeple});
+   if(entry.meeple)stock[1]--;
+   let responseTotal=0,seen=0;
    try{
     for(const sample of samples){
-     selected=sample.tile;active=0;
-     // Remove the one hypothetical drawn tile from the publicly-known pool.
-     const counts=new Map(context.counts);
-     counts.set(sample.tile.id,Math.max(0,(counts.get(sample.tile.id)||0)-1));
-     const future=remainingContext(counts);
-     const reply=thinkingOpponentScore(sample.tile,future);
-     if(reply!==null){weighted+=sample.weight*reply;total+=sample.weight}
+     const replyTile=sample.tile;
+     selected=replyTile;active=0;
+     try{
+      const legal=optionsFor(replyTile);
+      if(!legal.length){responseTotal+=entry.immediate;seen++;continue}
+      // Opponent chooses the reply with the worst evaluated outcome for the CPU.
+      // Evaluate at most 5 spatially spread options per sampled tile on mobile.
+      const step=Math.max(1,Math.ceil(legal.length/5));
+      let worst=Infinity;
+      const futureCounts=new Map(context.counts);
+      futureCounts.set(replyTile.id,Math.max(0,(futureCounts.get(replyTile.id)||0)-1));
+      const futureCtx=remainingContext(futureCounts);
+      for(let i=0;i<legal.length;i+=step){
+       const r=legal[i],rp=k(r.x,r.y);
+       board.set(rp,{id:replyTile.id,rot:r.r,meeple:null});
+       try{
+        const analysis=analyzeStrongPosition(futureCtx);
+        // Opponent's optimal meeple choice is included in its reply score.
+        const opponentChoice=bestStrongTarget(rp,analysis);
+        worst=Math.min(worst,-opponentChoice.value);
+       }finally{board.delete(rp)}
+      }
+      responseTotal+=(Number.isFinite(worst)?worst:entry.immediate);seen++;
+     }finally{active=1;selected=startingTile}
     }
-   }finally{
-    selected=originalTile;active=originalActive;
-    if(v)stock[1]++;
-    board.delete(pos);
-   }
-   const expected=total?weighted/total:candidate.value;
-   const score=candidate.value*(1-THINKING_CONFIG.replyWeight)+expected*THINKING_CONFIG.replyWeight;
-   if(score>winnerScore){winnerScore=score;winner=candidate}
+   }finally{if(entry.meeple)stock[1]++;board.delete(pos)}
+   const expected=seen?responseTotal/seen:entry.immediate;
+   const combined=entry.immediate*.68+expected*.32;
+   if(combined>bestValue){bestValue=combined;best=entry}
   }
- }finally{selected=originalTile;active=originalActive}
- return winner.o;
+ }finally{selected=originalSelected;active=startingActive}
+ return best.o;
 }
 cpuTurn=function(){
- if(!isCpuTurn()||(mode!=='learned'&&!(mode==='cpu'&&cpuLevel==='think')))return baseCpuTurnV207();
- const model=mode==='learned'?currentLearningModel():null;
+ if(!isCpuTurn() || mode!=='cpu' || cpuLevel!=='think')return baseCpuTurnV207();
  if(phase==='tile'){
   let move=null;
-  try{move=thinkingCpuPlacement(model)}catch(err){
-   console.warn('先読み失敗、既存CPUへ切替',err);
-   move=mode==='learned'?learnedPlacement():chooseStrongPlacement();
-  }
+  try{move=thinkingCpuPlacement()}catch(err){console.warn('思考CPUの探索失敗、強いCPUへ切替',err);move=chooseStrongPlacement()}
   if(!move)return;
   rot=move.r;placeTile(move.x,move.y,true);
  }
  if(phase==='meeple'){
-  const target=mode==='learned'?learnedTarget(placed):chooseStrongTarget(placed);
+  // The same strong meeple chooser is used on the real board.
+  const target=chooseStrongTarget(placed);
   if(target)confirmTarget(target,true);else finish(null);
  }
 };
